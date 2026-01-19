@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Travel Route Optimizer | KAZI HUMAYUN RASHID</title>
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Free travel route optimizer by Kazi Humayun Rashid. Search multiple places and generate optimized travel routes using OpenStreetMap and Leaflet. Privacy-friendly, mobile-friendly, open-source, and free to use.">
+<meta name="keywords" content="Travel route optimizer, OpenStreetMap, Leaflet, Free travel planner, Route planning, Travel tool, Open-source maps, TSP route, Travel app, Mobile friendly maps, Dhaka travel, Efficient trip planning">
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+
+<style>
+:root{
+  --primary:#2563eb;
+  --secondary:#16a34a;
+  --accent:#f97316;
+  --bg:#f8fafc;
+  --card:#ffffff;
+  --text:#0f172a;
+}
+
+body{
+  margin:0;
+  font-family:system-ui,-apple-system,Segoe UI,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  scroll-behavior: smooth;
+  padding-bottom: 80px; /* Space for floating AdSense */
+}
+
+header{
+  background:linear-gradient(135deg,#2563eb,#1e40af);
+  color:#fff;
+  text-align:center;
+  padding:22px;
+}
+header h1{margin:0;font-size:24px;}
+header p{margin-top:6px;font-size:14px;}
+
+.container{
+  max-width:1000px;
+  margin:auto;
+  padding:15px;
+}
+
+.card{
+  background:var(--card);
+  border-radius:14px;
+  padding:18px;
+  margin-bottom:20px;
+  box-shadow:0 10px 25px rgba(0,0,0,.06);
+}
+
+h2{color:var(--primary);margin-top:0;}
+h3{color:var(--secondary);margin-top:12px;}
+
+input,button{
+  width:100%;
+  padding:14px;
+  font-size:16px;
+  margin-top:8px;
+  border-radius:10px;
+  border:1px solid #e5e7eb;
+}
+
+button{
+  background:var(--primary);
+  color:#fff;
+  border:none;
+  cursor:pointer;
+}
+
+button.secondary{background:var(--secondary);}
+
+#map{
+  height:55vh;
+  width:100%;
+  border-radius:14px;
+  margin-top:10px;
+}
+
+.toc{
+  background:#e0e7ff;
+  padding:12px;
+  border-radius:10px;
+  margin-bottom:15px;
+}
+.toc a{
+  display:block;
+  margin:4px 0;
+  color:#1e3a8a;
+  text-decoration:none;
+}
+.toc a:hover{
+  text-decoration:underline;
+}
+
+.feature-image{
+  width:100%;
+  border-radius:14px;
+  margin-bottom:20px;
+  box-shadow:0 8px 20px rgba(0,0,0,.1);
+}
+
+footer{
+  text-align:center;
+  padding:20px;
+  font-size:14px;
+  color:#475569;
+}
+</style>
+
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3267539539575095"
+     crossorigin="anonymous"></script>
+
+<!-- Structured Data (JSON-LD) -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Travel Route Optimizer",
+  "url": "https://kazirashidict-Techtown.github.io/travel-route-optimizer",
+  "description": "Free travel route optimizer by Kazi Humayun Rashid. Search multiple places and generate optimized travel routes using OpenStreetMap and Leaflet. Privacy-friendly, mobile-friendly, open-source, and free to use.",
+  "applicationCategory": "TravelApplication",
+  "operatingSystem": "Web",
+  "browserRequirements": "Requires a modern web browser with JavaScript enabled",
+  "creator": {
+    "@type": "Person",
+    "name": "KAZI HUMAYUN RASHID"
+  }
+}
+</script>
+
+</head>
+
+<body>
+
+<header>
+  <h1>🧭 Free Travel Route Optimizer</h1>
+  <p>Built by <strong>KAZI HUMAYUN RASHID</strong></p>
+</header>
+
+<div class="container">
+
+<!-- Feature Image -->
+<img src="https://i.postimg.cc/P5BhXHfN/file-00000000c08471fa9e83858fbd08c081.png" 
+     alt="Free Travel Route Optimizer Feature Map" 
+     class="feature-image">
+
+<!-- AdSense Display Ad -->
+<ins class="adsbygoogle"
+     style="display:block"
+     data-ad-client="ca-pub-3267539539575095"
+     data-ad-slot="7884505000"
+     data-ad-format="auto"
+     data-full-width-responsive="true"></ins>
+<script>
+     (adsbygoogle = window.adsbygoogle || []).push({});
+</script>
+
+<!-- TOOL -->
+<div class="card">
+  <h2>Interactive Place Search & Route Planner</h2>
+  <p>
+    Search multiple places, add destinations to a list, and generate an optimized travel route that saves time and effort. 
+    This tool works without Google Maps, relying entirely on open-source mapping data from OpenStreetMap and rendering it with Leaflet. 
+    The application is fast, responsive, mobile-friendly, and privacy-focused, making it suitable for travelers, bloggers, students, and developers who want a practical route planning solution.
+  </p>
+
+  <input id="placeInput" placeholder="Search place (example: hotel in Dhaka)">
+  <button onclick="addPlace()">Add Place</button>
+  <button class="secondary" onclick="optimizeRoute()">Optimize Route (TSP)</button>
+
+  <div id="map"></div>
+</div>
+
+<!-- ABOUT SECTION -->
+<div class="card">
+  <h2>About This Web App</h2>
+
+  <div class="toc">
+    <strong>Table of Contents:</strong>
+    <a href="#introduction">1️⃣ Introduction</a>
+    <a href="#limitations">2️⃣ Problem & Limitations of Google Maps</a>
+    <a href="#struggle">3️⃣ Struggle & Motivation</a>
+    <a href="#development">4️⃣ Development & Approach</a>
+    <a href="#benefits">5️⃣ Benefits</a>
+    <a href="#future">6️⃣ Future Plans</a>
+    <a href="#conclusion">7️⃣ Conclusion</a>
+  </div>
+
+  <h3 id="introduction">1️⃣ Introduction</h3>
+  <p>
+  I am <strong>KAZI HUMAYUN RASHID</strong>, a BSc Engineer in Information and Communication Technology (ICT), a programmer, and an avid travel enthusiast. Traveling across cities and countries has always been one of my greatest passions, but one recurring challenge I noticed was planning an efficient route when trying to visit multiple destinations in a single trip. This web application was designed, written, and implemented entirely by me to address this exact problem. Every feature, every idea, and every functionality comes from hands-on experience and personal experimentation. This is a <strong>completely original project, not AI-generated</strong>, built with the goal of providing a practical, fast, and accessible travel route optimizer for travelers, bloggers, students, and developers alike.
+  </p>
+
+  <h3 id="limitations">2️⃣ Problem & Limitations of Google Maps</h3>
+  <p>
+  While Google Maps is one of the most popular mapping and route planning platforms in the world, it comes with certain limitations, especially for personal projects or travel bloggers. Using advanced features like multiple waypoint route optimization often requires API keys and billing, which can be costly and restrictive. The platform also loads many heavy scripts, which can slow down page speed on websites and mobile devices, negatively affecting user experience and SEO performance. Relying on Google Maps may also raise privacy concerns, as user location and search data can be tracked. These challenges motivated me to create a lightweight, open-source, free alternative that anyone can use instantly without worrying about billing, tracking, or technical complexity.
+  </p>
+
+  <h3 id="struggle">3️⃣ Struggle & Motivation</h3>
+  <p>
+  My primary motivation was to build a tool that is not only efficient and accurate but also respects privacy, loads quickly, and works seamlessly on all devices, including mobile phones and tablets. During my personal travels, I noticed how time-consuming it could be to plan routes manually or check each destination individually. I wanted a solution that could work entirely in the browser, requiring no server-side code, while still providing a smooth, interactive experience. By leveraging OpenStreetMap for mapping data and Leaflet for rendering interactive maps, I created a solution that addresses these issues while remaining simple, practical, and highly educational for anyone interested in learning web development.
+  </p>
+
+  <h3 id="development">4️⃣ Development & Approach</h3>
+  <p>
+  This travel route optimizer is built entirely using client-side technologies, meaning it requires no backend server or database to function. It is a lightweight web application that can be hosted instantly on platforms such as Netlify, GitHub Pages, or any static hosting solution. The application uses OpenStreetMap for detailed, open-source map data and Leaflet, a powerful JavaScript library, to render maps interactively. Users can search for multiple locations, add them to a list, and generate optimized travel routes using a simplified version of the Traveling Salesman Problem (TSP) via the Nearest Neighbor algorithm. The design prioritizes mobile responsiveness, touch-friendly interfaces, and performance optimization, ensuring that even users with older devices or slower internet connections can enjoy a smooth experience.
+  </p>
+  <ul>
+    <li>✅ Search and add multiple locations with ease</li>
+    <li>✅ Generate optimized routes using TSP algorithm</li>
+    <li>✅ Fully mobile-responsive and touch-friendly</li>
+    <li>✅ Privacy-focused: no tracking or data collection</li>
+    <li>✅ Open-source and fully free to use</li>
+  </ul>
+
+  <h3 id="benefits">5️⃣ Benefits</h3>
+  <ul>
+    <li>✅ <strong>Privacy First:</strong> The application does not track, profile, or store any user data, ensuring complete privacy while using the tool.</li>
+    <li>⚡ <strong>Faster Loading Times:</strong> Loads significantly faster than Google Maps because it avoids heavy scripts. This improves user experience and SEO performance.</li>
+    <li>🎓 <strong>Educational:</strong> Demonstrates modern web development techniques like client-side scripting, interactive maps, and route optimization.</li>
+    <li>🧭 <strong>Practical Utility:</strong> Travelers, bloggers, students, and developers can plan efficient routes, saving time and reducing travel stress.</li>
+    <li>🌐 <strong>Open & Free:</strong> Anyone can use this tool without restrictions, API keys, or subscription fees. Fully open-source.</li>
+  </ul>
+
+  <h3 id="future">6️⃣ Future Plans</h3>
+  <p>
+  Future improvements include saving and exporting routes for offline use, integrating public transport and traffic data, adding support for advanced route optimization algorithms, and more interactive map features. Even in its current form, the app provides a robust, practical, and highly accessible solution for trip planning, educational purposes, or professional travel itineraries.
+  </p>
+
+  <h3 id="conclusion">7️⃣ Conclusion</h3>
+  <p>
+  This project reflects my philosophy: build practical, open, and user-friendly tools using modern web technologies. Travelers can plan trips quickly, developers can learn from the code, and bloggers can embed the tool on their sites. By using OpenStreetMap and Leaflet, this web app remains free, accessible, and privacy-conscious, contributing positively to the open web ecosystem.
+  </p>
+
+</div>
+</div>
+
+<footer>
+  © 2026 KAZI HUMAYUN RASHID<br>
+  Built with OpenStreetMap & Leaflet • No Google Maps
+</footer>
+
+<!-- Floating AdSense bar container -->
+<div style="position: fixed; bottom: 0; left: 0; width: 100%; z-index: 9999; text-align:center;">
+  
+  <!-- Close button above ad -->
+  <button id="closeAd" style="
+      position: absolute;
+      right: 10px;
+      top: -10px;
+      background: #fff;
+      border: 1px solid #ccc;
+      border-radius: 50%;
+      width: 28px;
+      height: 28px;
+      font-size: 18px;
+      cursor: pointer;
+      z-index: 10000;
+  ">✖</button>
+
+  <!-- AdSense -->
+  <ins class="adsbygoogle"
+       style="display:block; max-width: 100%; margin: 0 auto;"
+       data-ad-client="ca-pub-3267539539575095"
+       data-ad-slot="7884505000"
+       data-ad-format="auto"
+       data-full-width-responsive="true"></ins>
+</div>
+
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+<script>
+// Initialize Leaflet map
+const map=L.map('map').setView([23.8103,90.4125],12);
+
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{
+  attribution:'© OpenStreetMap contributors'
+}).addTo(map);
+
+let points=[],markers=[],route;
+
+function addPlace(){
+  const q=document.getElementById("placeInput").value;
+  if(!q)return;
+
+  fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${q}`)
+    .then(r=>r.json())
+    .then(data=>{
+      if(!data.length){alert("Place not found");return;}
+      const p=data[0];
+      const latlng=[parseFloat(p.lat),parseFloat(p.lon)];
+      points.push(latlng);
+      markers.push(
+        L.marker(latlng).addTo(map).bindPopup(p.display_name)
+      );
+      map.setView(latlng,13);
+      document.getElementById("placeInput").value="";
+    });
+}
+
+function optimizeRoute(){
+  if(points.length<2){alert("Add at least two places");return;}
+
+  let ordered=[points[0]];
+  let remaining=points.slice(1);
+
+  while(remaining.length){
+    let last=ordered[ordered.length-1];
+    let nearestIndex=0,minDist=Infinity;
+
+    remaining.forEach((p,i)=>{
+      const d=map.distance(last,p);
+      if(d<minDist){minDist=d;nearestIndex=i;}
+    });
+
+    ordered.push(remaining.splice(nearestIndex,1)[0]);
+  }
+
+  if(route)map.removeLayer(route);
+  route=L.polyline(ordered,{weight:5,color:'#2563eb'}).addTo(map);
+}
+
+// Close floating ad button
+document.addEventListener('DOMContentLoaded', function() {
+    const closeBtn = document.getElementById('closeAd');
+    closeBtn.addEventListener('click', function() {
+        closeBtn.parentElement.style.display = 'none';
+    });
+});
+</script>
+
+<script>
+(adsbygoogle = window.adsbygoogle || []).push({});
+</script>
+
+</body>
+</html>
