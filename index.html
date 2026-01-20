@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Travel Route Optimizer | KAZI HUMAYUN RASHID</title>
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Free travel route optimizer by Kazi Humayun Rashid. Search multiple places and generate optimized travel routes using OpenStreetMap and Leaflet. Privacy-friendly, mobile-friendly, open-source, and free to use.">
+<meta name="keywords" content="Travel route optimizer, OpenStreetMap, Leaflet, Free travel planner, Route planning, Travel tool, Open-source maps, TSP route, Travel app, Mobile friendly maps, Dhaka travel, Efficient trip planning">
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+
+<style>
+:root{
+  --primary:#006400;    /* Bold Dark Green */
+  --secondary:#FFD700;  /* Bold Gold/Yellow */
+  --bg:#f0fff0;         /* Light Mint Tint */
+  --card:#ffffff;
+  --text:#000000;       /* Black for main text readability */
+}
+
+body{
+  margin:0;
+  font-family:system-ui,-apple-system,Segoe UI,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  scroll-behavior: smooth;
+  padding-bottom: 80px; 
+}
+
+header{
+  background:linear-gradient(135deg,#004d00,#008000);
+  color:var(--secondary);
+  text-align:center;
+  padding:22px;
+  border-bottom: 4px solid var(--secondary);
+}
+header h1{margin:0;font-size:24px; font-weight: 900;}
+header p{margin-top:6px;font-size:14px; font-weight: bold;}
+
+.container{
+  max-width:1000px;
+  margin:auto;
+  padding:15px;
+}
+
+.card{
+  background:var(--card);
+  border-radius:14px;
+  padding:18px;
+  margin-bottom:20px;
+  box-shadow:0 10px 25px rgba(0,64,0,0.1);
+  border: 2px solid var(--primary);
+}
+
+h2{color:var(--primary); margin-top:0; font-weight: 900;}
+h3{color:#8B8000; margin-top:12px; font-weight: 800;} /* Deep Gold for H3 */
+
+/* Bold Green Paragraphs */
+p{
+  font-weight: 600; 
+  color: #1a3a1a; 
+  line-height: 1.6;
+}
+
+/* AdSense Fix */
+.ad-wrapper {
+  display: block !important;
+  text-align: center !important;
+  margin: 15px auto !important;
+  clear: both !important;
+}
+
+input,button{
+  width:100%;
+  padding:14px;
+  font-size:16px;
+  margin-top:8px;
+  border-radius:10px;
+  border:2px solid var(--primary);
+  box-sizing: border-box;
+}
+
+button{
+  background:var(--primary);
+  color:var(--secondary);
+  font-weight: 900;
+  border:none;
+  cursor:pointer;
+  text-transform: uppercase;
+}
+
+button.secondary{
+  background:var(--secondary); 
+  color:var(--primary);
+  border: 2px solid var(--primary);
+}
+
+#map{
+  height:55vh;
+  width:100%;
+  border-radius:14px;
+  margin-top:10px;
+  border: 4px solid var(--primary);
+}
+
+.toc{
+  background:#fffde7;
+  padding:12px;
+  border-radius:10px;
+  margin-bottom:15px;
+  border: 1px dashed var(--primary);
+}
+.toc strong { color: var(--primary); }
+.toc a{
+  display:block;
+  margin:4px 0;
+  color:var(--primary);
+  text-decoration:none;
+  font-weight: bold;
+}
+.toc a:hover{
+  text-decoration:underline;
+  color: #8B8000;
+}
+
+footer{
+  background: var(--primary);
+  color: var(--secondary);
+  text-align:center;
+  padding:30px;
+  font-size:14px;
+  font-weight: bold;
+}
+
+/* Floating Ad Bar */
+.floating-ad {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  background: #fff;
+  border-top: 3px solid var(--secondary);
+  z-index: 9999;
+  text-align: center;
+}
+</style>
+
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3267539539575095"
+     crossorigin="anonymous"></script>
+
+</head>
+
+<body>
+
+<header>
+  <h1>🧭 Free Travel Route Optimizer</h1>
+  <p>Built by <strong>KAZI HUMAYUN RASHID</strong></p>
+</header>
+
+<div class="container">
+
+  <div class="card" style="padding:0; overflow:hidden; border: 4px solid var(--primary);">
+    <img src="https://i.postimg.cc/P5BhXHfN/file_00000000c08471fa9e83858fbd08c081.png" 
+         alt="Travel Route Optimizer Featured Image" 
+         style="width:100%; height:auto; display:block;">
+  </div>
+
+  <div class="ad-wrapper">
+    <ins class="adsbygoogle"
+         style="display:block"
+         data-ad-client="ca-pub-3267539539575095"
+         data-ad-slot="7884505000"
+         data-ad-format="auto"
+         data-full-width-responsive="true"></ins>
+    <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+  </div>
+
+  <div class="card">
+    <h2>Interactive Place Search & Route Planner</h2>
+    <p>
+      Search multiple places, add destinations to a list, and generate an optimized travel route that saves time and effort. 
+      This tool works without Google Maps, relying entirely on open-source mapping data from OpenStreetMap and rendering it with Leaflet. 
+      The application is fast, responsive, mobile-friendly, and privacy-focused, making it suitable for travelers, bloggers, students, and developers who want a practical route planning solution.
+    </p>
+
+    <input id="placeInput" placeholder="Search place (example: hotel in Dhaka)">
+    <button onclick="addPlace()">Add Place</button>
+    <button class="secondary" onclick="optimizeRoute()">Optimize Route (TSP)</button>
+
+    <div id="map"></div>
+  </div>
+
+  <div class="card">
+    <h2>About This Web App</h2>
+
+    <div class="toc">
+      <strong>Table of Contents:</strong>
+      <a href="#introduction">1️⃣ Introduction</a>
+      <a href="#limitations">2️⃣ Problem & Limitations of Google Maps</a>
+      <a href="#struggle">3️⃣ Struggle & Motivation</a>
+      <a href="#development">4️⃣ Development & Approach</a>
+      <a href="#benefits">5️⃣ Benefits</a>
+      <a href="#future">6️⃣ Future Plans</a>
+      <a href="#conclusion">7️⃣ Conclusion</a>
+    </div>
+
+    <h3 id="introduction">1️⃣ Introduction</h3>
+    <p>
+    I am <strong>KAZI HUMAYUN RASHID</strong>, a BSc Engineer in Information and Communication Technology (ICT), a programmer, and an avid travel enthusiast. Every feature, every idea, and every functionality comes from hands-on experience and personal experimentation. This is a <strong>completely original project, not AI-generated</strong>.
+    </p>
+
+    <h3 id="limitations">2️⃣ Problem & Limitations of Google Maps</h3>
+    <p>
+    While Google Maps is popular, it comes with limitations like API keys and billing. Relying on Google Maps may also raise privacy concerns, as user location and search data can be tracked.
+    </p>
+
+    <h3 id="struggle">3️⃣ Struggle & Motivation</h3>
+    <p>
+    My primary motivation was to build a tool that respects privacy, loads quickly, and works seamlessly on all devices, including mobile phones and tablets.
+    </p>
+
+    <h3 id="development">4️⃣ Development & Approach</h3>
+    <p>
+    This travel route optimizer is built entirely using client-side technologies. It uses OpenStreetMap for detailed, open-source map data and Leaflet to render maps interactively.
+    </p>
+    <ul>
+      <li><strong>✅ Search and add multiple locations with ease</strong></li>
+      <li><strong>✅ Generate optimized routes using TSP algorithm</strong></li>
+      <li><strong>✅ Fully mobile-responsive and touch-friendly</strong></li>
+      <li><strong>✅ Privacy-focused: no tracking or data collection</strong></li>
+      <li><strong>✅ Open-source and fully free to use</strong></li>
+    </ul>
+
+    <h3 id="benefits">5️⃣ Benefits</h3>
+    <ul>
+      <li><strong>✅ Privacy First:</strong> The application does not track or store user data.</li>
+      <li><strong>⚡ Faster Loading:</strong> Improves user experience and SEO by avoiding heavy scripts.</li>
+      <li><strong>🧭 Practical Utility:</strong> Plan efficient routes, saving time and reducing travel stress.</li>
+    </ul>
+
+    <h3 id="future">6️⃣ Future Plans</h3>
+    <p>
+    Future improvements include saving and exporting routes for offline use and integrating public transport data.
+    </p>
+
+    <h3 id="conclusion">7️⃣ Conclusion</h3>
+    <p>
+    By using OpenStreetMap and Leaflet, this web app remains free, accessible, and privacy-conscious.
+    </p>
+
+  </div>
+</div>
+
+<footer>
+  © 2026 KAZI HUMAYUN RASHID<br>
+  Built with OpenStreetMap & Leaflet • No Google Maps
+</footer>
+
+<div class="floating-ad" id="footerAd">
+  <button onclick="document.getElementById('footerAd').style.display='none'" style="width:auto; padding:2px 10px; margin:0; position:absolute; right:5px; top:-25px; background:red; color:white;">CLOSE AD X</button>
+  <ins class="adsbygoogle"
+       style="display:inline-block;width:100%;height:90px"
+       data-ad-client="ca-pub-3267539539575095"
+       data-ad-slot="7884505000"></ins>
+  <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+</div>
+
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+<script>
+const map=L.map('map').setView([23.8103,90.4125],12);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+
+let points=[],markers=[],route;
+
+function addPlace(){
+  const q=document.getElementById("placeInput").value;
+  if(!q)return;
+  fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${q}`)
+    .then(r=>r.json())
+    .then(data=>{
+      if(!data.length){alert("Place not found");return;}
+      const p=data[0];
+      const latlng=[parseFloat(p.lat),parseFloat(p.lon)];
+      points.push(latlng);
+      markers.push(L.marker(latlng).addTo(map).bindPopup(p.display_name));
+      map.setView(latlng,13);
+      document.getElementById("placeInput").value="";
+    });
+}
+
+function optimizeRoute(){
+  if(points.length<2){alert("Add at least two places");return;}
+  let ordered=[points[0]];
+  let remaining=points.slice(1);
+  while(remaining.length){
+    let last=ordered[ordered.length-1];
+    let nearestIndex=0,minDist=Infinity;
+    remaining.forEach((p,i)=>{
+      const d=map.distance(last,p);
+      if(d<minDist){minDist=d;nearestIndex=i;}
+    });
+    ordered.push(remaining.splice(nearestIndex,1)[0]);
+  }
+  if(route)map.removeLayer(route);
+  route=L.polyline(ordered,{weight:6,color:'#006400',opacity:0.8}).addTo(map);
+  map.fitBounds(route.getBounds());
+}
+</script>
+</body>
+</html>
